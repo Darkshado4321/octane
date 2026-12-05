@@ -98,18 +98,54 @@ octane/
 ```bash
 export JAVA_HOME=$HOME/jdk
 export ANDROID_HOME=$HOME/android-sdk
-./gradlew :app:assembleDebug
+gradle :app:assembleDebug
 # APK : app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Le cœur Rust se compile avec `cargo ndk` (à installer une fois : `cargo install cargo-ndk`) ;
-sans lui, l'app compile quand même — les modules Rust sont remplacés par des
-implémentations Kotlin de secours, plus lentes, le temps du premier build.
-La compilation de référence est GitHub Actions (comme pour Mélune), pas le téléphone.
+Compilation de reference : GitHub Actions (`.github/workflows/android.yml`,
+elle installe Gradle 8.7 et publie l'APK en artefact). Le depot ne contient pas
+de `gradlew` : le wrapper n'a pas pu etre genere dans le bac a sable.
 
-## Prochaines étapes
+## V1 — ce qui est implemente et testable
 
-1. **V1 — coque + modules 1, 2, 3** : téléchargement HTTP/HLS + lecteur MediaCodec +
-   upscaling C4F16. C'est le cœur, le reste attend.
-2. **V2** : sous-titres + métadonnées + bibliothèque.
-3. **V3** : torrents Rust complets + IA + interpolation.
+- **Accueil** : reprendre (positions sauvegardees), videos recentes, raccourcis.
+- **Bibliotheque** : scan MediaStore + dossier SAF choisi, recherche par titre,
+  indication "Vu".
+- **Telechargement** : URL HTTP multi-parties (1 a 16 parties, reprise par partie),
+  HLS (.m3u8 : segments telecharges et assembles), pause/reprise/annuler,
+  Wi-Fi seul (par defaut), limite de vitesse, verification SHA-256.
+- **Lecteur** : MediaPlayer + SurfaceView (decodage materiel), lecture/pause,
+  seek, vitesse 0.25-4x, double-tap ±10 s, gestes volume/luminosite,
+  luminosite d'ecran, PiP, reprise de lecture, "vu" a 85 %.
+- **Sous-titres** : SRT / VTT / ASS, surimpression, delai, taille, couleur,
+  chargement d'un fichier externe.
+- **Metadonnees** : recherche TMDB avec votre propre cle API (jamais en dur).
+- **Application** : reglages par module, theme AMOLED noir pur, sauvegarde /
+  restauration des reglages en JSON (cles API exclues).
+- **Assistant IA** : ecran de diagnostic (etat des modules + journaux) — pas
+  d'IA generative en V1, c'est dit dans l'ecran.
+
+## Reporte en V2 (dit clairement, pas cache)
+
+- Torrents (magnet / .torrent) : message explicite dans l'ecran Telechargement.
+- Upscaling ArtCNN / Anime4K et accentuation : reglages memorises, shaders dans
+  `render-shaders/`, actifs avec le moteur Vulkan (V2). En V1, seule la
+  luminosite s'applique pendant la lecture.
+- Recherche de sous-titres en ligne (Wyzie, OpenSubtitles), AniList, Cast,
+  interpolation.
+- Cœur Rust par JNI : le code Rust existe (`core-native/`), mais la V1 utilise
+  l'implementation Kotlin (plus fiable a compiler). Le branchement JNI arrive
+  quand le build Rust/NDK est valide en CI.
+
+## Tester sur le realme C33 5G
+
+1. Installer l'APK (autoriser « Installer des applis inconnues » pour le navigateur
+   ou le gestionnaire de fichiers).
+2. Accorder l'acces aux videos quand l'app le demande.
+3. Bibliotheque > Analyser : vos videos apparaissent.
+4. Telechargements : coller une URL de fichier direct (ex. une video .mp4) ou
+   un lien .m3u8, puis « Telecharger ». Restez en Wi-Fi (reglage par defaut).
+5. Toucher une video : lecture, double-tap pour ±10 s, glisser vertical a
+   droite = volume, a gauche = luminosite, bouton PiP.
+6. Lecteur > Sous-titres : charger un fichier .srt pour la video en cours.
+7. Quitter en cours de lecture, puis revenir : la reprise est proposee sur l'accueil.

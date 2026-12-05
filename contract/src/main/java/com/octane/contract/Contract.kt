@@ -57,3 +57,20 @@ data class Statut(
     val progressionMs: Long = 0,
     val vuPourcent: Int = 0,
 )
+
+/** Une video locale ou telechargee, telle que la bibliotheque la presente. */
+data class VideoItem(
+    val id: String,
+    val titre: String,
+    val uri: String,             // content:// ou file:// ou chemin
+    val dureeMs: Long = 0,
+    val tailleOctets: Long = 0,
+    val dateAjoutMs: Long = 0,
+)
+
+/** Une ligne de sous-titre affichee en surimpression. */
+data class SubtitleCue(
+    val debutMs: Long,
+    val finMs: Long,
+    val texte: String,
+)
