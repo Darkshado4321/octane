@@ -243,7 +243,7 @@ fun PlayerScreen(
         AndroidView(
             factory = { ctx ->
                 SurfaceView(ctx).apply {
-                    holder.addCallback(object : SurfaceHolder.Callback {
+                    this.holder.addCallback(object : SurfaceHolder.Callback {
                         override fun surfaceCreated(h: SurfaceHolder) { holder = h }
                         override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, h2: Int) { holder = h }
                         override fun surfaceDestroyed(h: SurfaceHolder) { holder = null }
