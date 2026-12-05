@@ -1,0 +1,20 @@
+[package]
+name = "octane-core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+# ZERO crate externe en v1 — c'est le principe.
+# SHA-256, Bencode, parsing HLS/DASH : ecrits dans ce projet (voir src/).
+# Le TLS vient de la plateforme Android (Conscrypt) via JNI, pas d'une crate.
+# Les sockets sont ceux de std::net, les threads ceux de std::thread.
+[dependencies]
+# (vide, volontairement)
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
